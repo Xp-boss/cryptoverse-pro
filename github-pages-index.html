@@ -1,0 +1,1731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CryptoVerse Pro</title>
+<style>
+:root {
+  /* Core Theme Colors */
+  --bg: #0a0e17;
+  --surface: #111827;
+  --card: #1a2332;
+  --border: #243447;
+  --elevated: #1e293b;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+
+  /* Accent Colors */
+  --green: #10b981;
+  --red: #ef4444;
+  --blue: #3b82f6;
+  --purple: #8b5cf6;
+  --amber: #f59e0b;
+  --cyan: #06b6d4;
+
+  /* Spacing Scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+
+  /* Border Radius */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-full: 9999px;
+
+  /* Typography */
+  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-xs: 0.75rem;
+  --font-sm: 0.875rem;
+  --font-base: 1rem;
+  --font-lg: 1.125rem;
+  --font-xl: 1.25rem;
+  --font-2xl: 1.5rem;
+
+  /* Status Badge Colors */
+  --status-live: var(--green);
+  --status-delayed: var(--amber);
+  --status-cached: var(--blue);
+  --status-unavailable: var(--red);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* App Shell Layout */
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 260px;
+  height: 100vh;
+  background-color: var(--surface);
+  border-right: 1px solid var(--border);
+  z-index: 100;
+  overflow-y: auto;
+}
+
+main#app {
+  margin-left: 260px;
+  flex: 1;
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+}
+
+footer {
+  margin-left: 260px;
+  padding: var(--space-4);
+  text-align: center;
+  color: var(--muted);
+  font-size: var(--font-sm);
+  border-top: 1px solid var(--border);
+  background-color: var(--bg);
+}
+
+/* Sidebar Navigation */
+.sidebar ul {
+  list-style: none;
+  margin: 0;
+  padding: var(--space-4) 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.sidebar li {
+  padding: 0 var(--space-4);
+}
+
+.sidebar a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  color: var(--text);
+  text-decoration: none;
+  border-radius: var(--radius-md);
+  font-size: var(--font-base);
+  transition: background-color 0.2s ease;
+}
+
+.sidebar a:hover {
+  background-color: var(--card);
+}
+
+.sidebar a.active {
+  background-color: var(--elevated);
+}
+
+/* Dashboard Layout Classes */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.ticker-strip {
+  display: flex;
+  overflow-x: auto;
+  gap: var(--space-4);
+  padding-bottom: var(--space-2);
+  margin-bottom: var(--space-4);
+  scrollbar-width: none; /* Firefox */
+}
+
+.ticker-strip::-webkit-scrollbar {
+  display: none; /* Chrome/Safari */
+}
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+/* Responsive Layout */
+@media (max-width: 768px) {
+  .sidebar {
+    top: auto;
+    bottom: 0;
+    width: 100%;
+    height: auto;
+    border-right: none;
+    border-top: 1px solid var(--border);
+    overflow-y: visible;
+  }
+
+  .sidebar ul {
+    flex-direction: row;
+    padding: var(--space-2);
+    overflow-x: auto;
+    gap: var(--space-2);
+    scrollbar-width: none;
+  }
+
+  .sidebar ul::-webkit-scrollbar {
+    display: none;
+  }
+
+  .sidebar li {
+    padding: 0;
+    flex: 0 0 auto;
+  }
+
+  .sidebar a {
+    padding: 0 var(--space-4);
+    justify-content: center;
+    font-size: var(--font-sm);
+  }
+
+  main#app {
+    margin-left: 0;
+    padding-bottom: calc(80px + var(--space-4));
+  }
+
+  footer {
+    margin-left: 0;
+    padding-bottom: calc(80px + var(--space-4));
+  }
+}
+
+/* Cards */
+.card {
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+}
+
+/* Badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-xs);
+  font-weight: bold;
+  text-transform: uppercase;
+  border: 1px solid var(--border);
+  background-color: var(--surface);
+}
+
+.badge-live {
+  color: var(--status-live);
+  border-color: var(--status-live);
+}
+
+.badge-delayed {
+  color: var(--status-delayed);
+  border-color: var(--status-delayed);
+}
+
+.badge-cached {
+  color: var(--status-cached);
+  border-color: var(--status-cached);
+}
+
+.badge-unavailable {
+  color: var(--status-unavailable);
+  border-color: var(--status-unavailable);
+}
+
+/* Ticker Item */
+.ticker-item {
+  display: flex;
+  flex-direction: column;
+  min-width: 120px;
+  padding: var(--space-2) var(--space-3);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  font-size: var(--font-sm);
+  white-space: nowrap;
+}
+
+/* Tables */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+th, td {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border);
+}
+
+th {
+  color: var(--muted);
+  font-size: var(--font-sm);
+  font-weight: normal;
+}
+
+tr:last-child td {
+  border-bottom: none;
+}
+
+.num {
+  text-align: right;
+}
+
+.up {
+  color: var(--green);
+}
+
+.down {
+  color: var(--red);
+}
+
+/* Skeleton Loader */
+.skeleton {
+  background: linear-gradient(90deg, var(--surface) 25%, var(--border) 50%, var(--surface) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: var(--radius-sm);
+  min-height: 1rem;
+  width: 100%;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* Empty State */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6);
+  color: var(--muted);
+  text-align: center;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  background-color: var(--elevated);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  font-size: var(--font-base);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  text-decoration: none;
+}
+
+.btn:hover {
+  background-color: var(--card);
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: var(--space-4);
+  right: var(--space-4);
+  background-color: var(--elevated);
+  color: var(--text);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+</style>
+</head>
+<body>
+<nav class="sidebar">
+    <ul>
+      <li><a href="#dashboard">Dashboard</a></li>
+      <li><a href="#screener">Screener</a></li>
+      <li><a href="#chart">Chart</a></li>
+      <li><a href="#signals">Signals</a></li>
+      <li><a href="#ai">AI</a></li>
+      <li><a href="#paper">Paper Trading</a></li>
+      <li><a href="#strategy">Strategy Lab</a></li>
+      <li><a href="#settings">Settings</a></li>
+    </ul>
+  </nav>
+  <main id="app"></main>
+  <footer>
+    Decision-support only, not financial advice.
+  </footer>
+<script type="module">
+const __m_ratelimiter = (() => {
+    /**
+     * @fileoverview Rate Limiter Module for CryptoVerse Pro.
+     *
+     * This module implements a robust, high-performance Token Bucket algorithm
+     * designed to manage API request rates across various external data providers
+     * (e.g., CoinGecko, Binance, Alternative.me).
+     *
+     * The Token Bucket algorithm works as follows:
+     * - A "bucket" is granted a maximum `capacity` of tokens.
+     * - Tokens are added to the bucket at a fixed `refillPerSecond` rate.
+     * - If the bucket reaches its capacity, newly refilled tokens are discarded.
+     * - Each API request (or operation) attempts to acquire a certain `cost` in tokens.
+     * - If the bucket contains at least `cost` tokens, they are removed, and the operation proceeds.
+     * - If the bucket has insufficient tokens, the operation is denied (or must wait).
+     *
+     * This implementation is entirely synchronous, relies on elapsed time for refills
+     * (rather than active timers/intervals) to prevent memory leaks, and includes
+     * comprehensive statistical tracking for debugging and monitoring.
+     *
+     * Constraints:
+     * - Vanilla ES Module.
+     * - No external dependencies.
+     * - No DOM interactions.
+     * - Strict adherence to free-tier API limits to prevent IP bans.
+     */
+    
+    // ============================================================================
+    // TYPE DEFINITIONS
+    // ============================================================================
+    
+    /**
+     * Configuration object for creating a Rate Limiter.
+     * @typedef {Object} RateLimiterConfig
+     * @property {number} capacity - The maximum number of tokens the bucket can hold. Must be > 0.
+     * @property {number} refillPerSecond - The rate at which tokens are added to the bucket per second. Must be > 0.
+     */
+    
+    /**
+     * Statistical data tracked by the Rate Limiter over its lifetime.
+     * @typedef {Object} RateLimiterStats
+     * @property {number} totalAcquired - Total number of tokens successfully acquired.
+     * @property {number} totalDenied - Total number of tokens requested but denied due to insufficient balance.
+     * @property {number} totalRefilled - Total number of tokens generated via the refill mechanism.
+     * @property {number} resetCount - Number of times the rate limiter was manually reset.
+     * @property {number} createdAt - Timestamp (in milliseconds) when the limiter was instantiated.
+     * @property {number|null} lastAcquireTime - Timestamp (in milliseconds) of the last successful acquisition.
+     */
+    
+    /**
+     * A point-in-time snapshot of the Rate Limiter's current state and statistics.
+     * @typedef {Object} RateLimiterSnapshot
+     * @property {RateLimiterConfig} config - The configuration used by this limiter.
+     * @property {number} currentTokens - The exact number of tokens currently available in the bucket.
+     * @property {number} lastRefillTime - Timestamp (in milliseconds) of the last token refill calculation.
+     * @property {number} uptimeMilliseconds - Total time elapsed since the limiter was created.
+     * @property {RateLimiterStats} stats - Lifetime statistics of the limiter.
+     */
+    
+    /**
+     * The public interface of a Rate Limiter instance.
+     * @typedef {Object} RateLimiter
+     * @property {function(number=): boolean} tryAcquire - Attempts to consume tokens. Returns true if successful.
+     * @property {function(): number} available - Returns the current number of available tokens.
+     * @property {function(number=): number} timeUntilAvailable - Returns milliseconds until the requested cost can be met.
+     * @property {function(): void} reset - Resets the bucket to full capacity and updates the refill timestamp.
+     * @property {function(): RateLimiterSnapshot} snapshot - Returns a detailed snapshot of the limiter's state.
+     */
+    
+    // ============================================================================
+    // CONSTANTS
+    // ============================================================================
+    
+    /**
+     * Default rate limit configurations for various external APIs used in CryptoVerse Pro.
+     * These values are tuned to respect the strict free-tier limits of each provider.
+     *
+     * - CoinGecko Free API: ~10-30 requests per minute. We use a conservative 10/min.
+     * - Binance REST API: 1200 request weight per minute.
+     * - Fear & Greed API: No strict published limit, but updates daily. We limit to 5/min to be safe.
+     *
+     * @constant {Object.<string, RateLimiterConfig>}
+     */
+    const DEFAULT_LIMITS = {
+      coingecko: {
+        capacity: 10,
+        refillPerSecond: 10 / 60 // 0.1666... tokens per second
+      },
+      binanceRest: {
+        capacity: 1200,
+        refillPerSecond: 1200 / 60 // 20 tokens per second
+      },
+      fearGreed: {
+        capacity: 5,
+        refillPerSecond: 5 / 60 // 0.0833... tokens per second
+      }
+    };
+    
+    /**
+     * Standardized error messages for configuration and runtime validation.
+     * @constant {Object.<string, string>}
+     */
+    const ERROR_MESSAGES = {
+      INVALID_CAPACITY: "RateLimiter capacity must be a finite number greater than 0.",
+      INVALID_REFILL_RATE: "RateLimiter refillPerSecond must be a finite number greater than 0.",
+      INVALID_COST: "Acquisition cost must be a finite number greater than or equal to 0.",
+      COST_EXCEEDS_CAPACITY: "Acquisition cost cannot exceed the maximum capacity of the rate limiter.",
+      INVALID_CONFIG_OBJECT: "RateLimiter configuration must be a valid object."
+    };
+    
+    // ============================================================================
+    // INTERNAL HELPER FUNCTIONS
+    // ============================================================================
+    
+    /**
+     * Returns the current high-resolution timestamp in milliseconds.
+     * Utilizes `performance.now()` if available in the environment for sub-millisecond
+     * precision (crucial for accurate token refilling over very short intervals),
+     * falling back to `Date.now()` otherwise.
+     *
+     * @returns {number} Current timestamp in milliseconds.
+     */
+    const now = () => {
+      if (typeof performance !== 'undefined' && typeof performance.now === 'function') {
+        return performance.now();
+      }
+      return Date.now();
+    };
+    
+    /**
+     * Clamps a given numeric value strictly between a specified minimum and maximum.
+     * This ensures that token counts never drop below zero or exceed the bucket capacity.
+     *
+     * @param {number} value - The number to clamp.
+     * @param {number} min - The lower bound.
+     * @param {number} max - The upper bound.
+     * @returns {number} The clamped value.
+     */
+    const clamp = (value, min, max) => {
+      if (value < min) return min;
+      if (value > max) return max;
+      return value;
+    };
+    
+    /**
+     * Validates whether a given value is a strictly positive, finite number.
+     * Used for validating capacities and refill rates.
+     *
+     * @param {*} value - The value to check.
+     * @returns {boolean} True if the value is a positive finite number, false otherwise.
+     */
+    const isPositiveFiniteNumber = (value) => {
+      return typeof value === 'number' && Number.isFinite(value) && value > 0;
+    };
+    
+    /**
+     * Validates the configuration object passed to the Rate Limiter factory.
+     * Throws descriptive errors if the configuration is invalid, preventing
+     * silent failures or erratic token bucket behavior.
+     *
+     * @param {RateLimiterConfig} config - The configuration object to validate.
+     * @throws {Error} If the configuration object is missing or contains invalid properties.
+     */
+    const validateLimiterConfig = (config) => {
+      if (!config || typeof config !== 'object') {
+        throw new Error(ERROR_MESSAGES.INVALID_CONFIG_OBJECT);
+      }
+      if (!isPositiveFiniteNumber(config.capacity)) {
+        throw new Error(ERROR_MESSAGES.INVALID_CAPACITY);
+      }
+      if (!isPositiveFiniteNumber(config.refillPerSecond)) {
+        throw new Error(ERROR_MESSAGES.INVALID_REFILL_RATE);
+      }
+    };
+    
+    /**
+     * Validates the cost parameter provided to acquisition methods.
+     *
+     * @param {number} cost - The requested token cost.
+     * @param {number} capacity - The maximum capacity of the bucket.
+     * @throws {Error} If the cost is invalid or exceeds bucket capacity.
+     */
+    const validateCost = (cost, capacity) => {
+      if (typeof cost !== 'number' || !Number.isFinite(cost) || cost < 0) {
+        throw new Error(ERROR_MESSAGES.INVALID_COST);
+      }
+      if (cost > capacity) {
+        throw new Error(ERROR_MESSAGES.COST_EXCEEDS_CAPACITY);
+      }
+    };
+    
+    // ============================================================================
+    // CORE FACTORY FUNCTIONS
+    // ============================================================================
+    
+    /**
+     * Creates and returns a new Rate Limiter instance based on the Token Bucket algorithm.
+     *
+     * The limiter encapsulates its state within a closure, exposing only the methods
+     * defined in the `RateLimiter` interface. It calculates token refills lazily
+     * upon interaction (e.g., when `tryAcquire` or `available` is called), which
+     * avoids the need for background intervals and ensures zero idle overhead.
+     *
+     * @param {RateLimiterConfig} config - The capacity and refill rate configuration.
+     * @returns {RateLimiter} The initialized rate limiter instance.
+     * @throws {Error} If the provided configuration is invalid.
+     *
+     * @example
+     * const limiter = createRateLimiter({ capacity: 10, refillPerSecond: 1 });
+     * if (limiter.tryAcquire(1)) {
+     *     // Proceed with API call
+     * } else {
+     *     console.log(`Wait ${limiter.timeUntilAvailable(1)}ms`);
+     * }
+     */
+    function createRateLimiter({ capacity, refillPerSecond }) {
+      // Validate incoming configuration before initialization
+      validateLimiterConfig({ capacity, refillPerSecond });
+    
+      // Internal State
+      let tokens = capacity;
+      let lastRefillTime = now();
+    
+      // Statistical Tracking State
+      const stats = {
+        totalAcquired: 0,
+        totalDenied: 0,
+        totalRefilled: 0,
+        resetCount: 0,
+        createdAt: now(),
+        lastAcquireTime: null
+      };
+    
+      /**
+       * Internal method to calculate and apply token refills based on elapsed time.
+       * This is called lazily before any operation that reads or modifies the token count.
+       *
+       * Math: tokensToAdd = (elapsedMilliseconds / 1000) * refillPerSecond
+       */
+      const _refill = () => {
+        const currentTime = now();
+        const elapsedTimeMs = Math.max(0, currentTime - lastRefillTime);
+        if (elapsedTimeMs > 0) {
+          const tokensToAdd = (elapsedTimeMs / 1000) * refillPerSecond;
+          if (tokensToAdd > 0) {
+            const previousTokens = tokens;
+            // Add tokens and clamp to ensure we don't exceed maximum capacity
+            tokens = clamp(tokens + tokensToAdd, 0, capacity);
+            // Track how many tokens were actually added (accounting for capacity ceiling)
+            stats.totalRefilled += (tokens - previousTokens);
+            lastRefillTime = currentTime;
+          }
+        }
+      };
+    
+      return {
+        /**
+         * Attempts to acquire the specified number of tokens from the bucket.
+         * If sufficient tokens are available, they are deducted and the method returns true.
+         * If insufficient tokens are available, the bucket is unchanged and it returns false.
+         *
+         * @param {number} [cost=1] - The number of tokens to acquire. Defaults to 1.
+         * @returns {boolean} True if tokens were acquired, false otherwise.
+         * @throws {Error} If the cost is invalid or exceeds total capacity.
+         */
+        tryAcquire(cost = 1) {
+          validateCost(cost, capacity);
+          _refill();
+          if (tokens >= cost) {
+            tokens -= cost;
+            stats.totalAcquired += cost;
+            stats.lastAcquireTime = now();
+            return true;
+          }
+    
+          stats.totalDenied += cost;
+          return false;
+        },
+    
+        /**
+         * Calculates and returns the current number of available tokens in the bucket.
+         * This method is non-mutating (other than updating the internal refill timestamp).
+         *
+         * @returns {number} The current token balance (can be fractional).
+         */
+        available() {
+          _refill();
+          return tokens;
+        },
+    
+        /**
+         * Calculates the exact time in milliseconds required to wait before the
+         * requested number of tokens will become available in the bucket.
+         *
+         * @param {number} [cost=1] - The number of tokens required. Defaults to 1.
+         * @returns {number} Milliseconds to wait. Returns 0 if tokens are already available.
+         * @throws {Error} If the cost is invalid or exceeds total capacity.
+         */
+        timeUntilAvailable(cost = 1) {
+          validateCost(cost, capacity);
+          _refill();
+          if (tokens >= cost) {
+            return 0;
+          }
+          const tokenDeficit = cost - tokens;
+          const secondsToWait = tokenDeficit / refillPerSecond;
+          return secondsToWait * 1000;
+        },
+    
+        /**
+         * Manually resets the rate limiter to its initial full-capacity state.
+         * This is useful when an external API signals that a rate limit window has reset
+         * (e.g., via HTTP headers like X-RateLimit-Reset).
+         */
+        reset() {
+          tokens = capacity;
+          lastRefillTime = now();
+          stats.resetCount += 1;
+        },
+    
+        /**
+         * Generates a comprehensive, point-in-time snapshot of the rate limiter's
+         * configuration, current state, and lifetime statistics. Useful for logging,
+         * debugging, or displaying rate limit health in a UI debug panel.
+         *
+         * @returns {RateLimiterSnapshot} A deep copy of the current state and stats.
+         */
+        snapshot() {
+          _refill();
+          // Ensure token count is completely up to date before snapshotting
+          return {
+            config: {
+              capacity,
+              refillPerSecond
+            },
+            currentTokens: tokens,
+            lastRefillTime,
+            uptimeMilliseconds: now() - stats.createdAt,
+            stats: {
+              totalAcquired: stats.totalAcquired,
+              totalDenied: stats.totalDenied,
+              totalRefilled: stats.totalRefilled,
+              resetCount: stats.resetCount,
+              createdAt: stats.createdAt,
+              lastAcquireTime: stats.lastAcquireTime
+            }
+          };
+        }
+      };
+    }
+    
+    /**
+     * Creates a collection of named Rate Limiter instances from a map of configurations.
+     * This is a convenience factory for initializing multiple limiters at once (e.g.,
+     * one for CoinGecko, one for Binance) and managing them through a single object.
+     *
+     * @param {Object.<string, RateLimiterConfig>} configs - A dictionary where keys are
+     *        limiter names and values are RateLimiterConfig objects.
+     * @returns {Object.<string, RateLimiter>} A dictionary of initialized Rate Limiter instances.
+     * @throws {Error} If the configs parameter is invalid or any individual config is invalid.
+     *
+     * @example
+     * const limiters = createRateLimiterSet(DEFAULT_LIMITS);
+     * if (limiters.coingecko.tryAcquire(1)) {
+     *     // Fetch CoinGecko data
+     * }
+     */
+    function createRateLimiterSet(configs) {
+      if (!configs || typeof configs !== 'object') {
+        throw new Error("createRateLimiterSet requires a valid configuration object map.");
+      }
+      const limiterSet = {};
+      for (const key in configs) {
+        if (Object.prototype.hasOwnProperty.call(configs, key)) {
+          try {
+            limiterSet[key] = createRateLimiter(configs[key]);
+          } catch (error) {
+            throw new Error(`Failed to create rate limiter for key '${key}': ${error.message}`);
+          }
+        }
+      }
+      return limiterSet;
+    }
+    
+  return { createRateLimiter, createRateLimiterSet, DEFAULT_LIMITS };
+})();
+
+const __m_http = (() => {
+class HttpError extends Error {
+  constructor(status, body) {
+    super(`HTTP Error ${status}`);
+    this.name = 'HttpError';
+    this.status = status;
+    this.body = body;
+  }
+}
+
+const inFlightRequests = new Map();
+
+async function _executeFetch(url, options) {
+  const {
+    timeoutMs = 10000,
+    retries = 2,
+    retryDelayMs = 500,
+    headers = {},
+    signal,
+    ...fetchOptions
+  } = options;
+
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    const controller = new AbortController();
+    const onExternalAbort = () => controller.abort();
+    if (signal) {
+      signal.addEventListener('abort', onExternalAbort);
+    }
+    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+
+    try {
+      const response = await fetch(url, {
+        ...fetchOptions,
+        headers,
+        signal: controller.signal
+      });
+      clearTimeout(timeoutId);
+      if (signal) {
+        signal.removeEventListener('abort', onExternalAbort);
+      }
+
+      if (response.ok) {
+        return await response.json();
+      }
+
+      const bodyText = await response.text().catch(() => '');
+
+      if (attempt < retries) {
+        if (response.status === 429) {
+          const retryAfter = response.headers.get('Retry-After');
+          let delay = retryDelayMs * (2 ** attempt);
+          if (retryAfter) {
+            const parsed = parseInt(retryAfter, 10);
+            if (!isNaN(parsed)) {
+              delay = parsed * 1000;
+            }
+          }
+          await new Promise(resolve => setTimeout(resolve, delay));
+          continue;
+        }
+
+        if (response.status >= 500) {
+          await new Promise(resolve => setTimeout(resolve, retryDelayMs * (2 ** attempt)));
+          continue;
+        }
+      }
+
+      throw new HttpError(response.status, bodyText);
+    } catch (error) {
+      clearTimeout(timeoutId);
+      if (signal) {
+        signal.removeEventListener('abort', onExternalAbort);
+      }
+      if (error instanceof HttpError) {
+        throw error;
+      }
+      if (error.name === 'AbortError' && signal?.aborted) {
+        throw error;
+      }
+      if (attempt < retries) {
+        await new Promise(resolve => setTimeout(resolve, retryDelayMs * (2 ** attempt)));
+        continue;
+      }
+      throw error;
+    }
+  }
+}
+
+async function fetchJson(url, options = {}) {
+  const method = (options.method || 'GET').toUpperCase();
+
+  if (method === 'GET') {
+    if (inFlightRequests.has(url)) {
+      return inFlightRequests.get(url);
+    }
+
+    const promise = _executeFetch(url, options).finally(() => {
+      inFlightRequests.delete(url);
+    });
+
+    inFlightRequests.set(url, promise);
+    return promise;
+  }
+
+  return _executeFetch(url, options);
+}
+
+  return { HttpError, fetchJson };
+})();
+
+const __m_logger = (() => {
+function createLogger(maxEntries = 200) {
+  let logs = [];
+  function addEntry(level, message, data) {
+    logs.push({ time: Date.now(), level, message, data });
+    if (logs.length > maxEntries) {
+      logs.shift();
+    }
+  }
+  return {
+    debug(message, data) {
+      addEntry('debug', message, data);
+    },
+    info(message, data) {
+      addEntry('info', message, data);
+    },
+    warn(message, data) {
+      addEntry('warn', message, data);
+      if (data !== undefined) {
+        console.warn(message, data);
+      } else {
+        console.warn(message);
+      }
+    },
+    error(message, data) {
+      addEntry('error', message, data);
+      if (data !== undefined) {
+        console.error(message, data);
+      } else {
+        console.error(message);
+      }
+    },
+    entries() {
+      return [...logs];
+    },
+    clear() {
+      logs = [];
+    }
+  };
+}
+
+const logger = createLogger();
+
+  return { createLogger, logger };
+})();
+
+const __m_eventbus = (() => {
+function createEventBus() {
+  const listeners = new Map();
+  return {
+    on(event, handler) {
+      if (!listeners.has(event)) {
+        listeners.set(event, new Set());
+      }
+      listeners.get(event).add(handler);
+      return () => this.off(event, handler);
+    },
+    off(event, handler) {
+      if (listeners.has(event)) {
+        const eventListeners = listeners.get(event);
+        eventListeners.delete(handler);
+        if (eventListeners.size === 0) {
+          listeners.delete(event);
+        }
+      }
+    },
+    emit(event, payload) {
+      if (listeners.has(event)) {
+        for (const handler of listeners.get(event)) {
+          try {
+            handler(payload);
+          } catch (error) {
+            console.error(`Error in event listener for ${event}:`, error);
+          }
+        }
+      }
+    },
+    clear() {
+      listeners.clear();
+    }
+  };
+}
+
+const bus = createEventBus();
+
+  return { createEventBus, bus };
+})();
+
+const __m_state = (() => {
+function createState(initialObject = {}) {
+  let state = { ...initialObject };
+  const subscribers = new Set();
+  return {
+    get() {
+      return { ...state };
+    },
+    set(patch) {
+      const changedKeys = [];
+      for (const key in patch) {
+        if (Object.prototype.hasOwnProperty.call(patch, key)) {
+          if (!Object.is(state[key], patch[key])) {
+            state[key] = patch[key];
+            changedKeys.push(key);
+          }
+        }
+      }
+      if (changedKeys.length > 0) {
+        const newState = this.get();
+        for (const fn of subscribers) {
+          try {
+            fn(newState, changedKeys);
+          } catch (error) {
+            console.error('Error in state subscriber:', error);
+          }
+        }
+      }
+    },
+    subscribe(fn) {
+      subscribers.add(fn);
+      return () => {
+        subscribers.delete(fn);
+      };
+    }
+  };
+}
+
+const appState = createState({
+  route: 'dashboard',
+  settings: {}
+});
+
+  return { createState, appState };
+})();
+
+const __m_router = (() => {
+const ROUTES = ['dashboard', 'screener', 'chart', 'signals', 'ai', 'paper', 'strategy', 'settings'];
+
+function parseHash(hash) {
+  const cleanHash = (hash || '').replace(/^#/, '');
+  const [pathPart, queryPart] = cleanHash.split('?');
+  const pageCandidate = (pathPart || '').split('/')[0];
+  const page = ROUTES.includes(pageCandidate) ? pageCandidate : 'dashboard';
+  const params = {};
+  if (queryPart) {
+    const searchParams = new URLSearchParams(queryPart);
+    for (const [key, value] of searchParams.entries()) {
+      params[key] = value;
+    }
+  }
+  return { page, params };
+}
+
+function createRouter({ onRoute }) {
+  let currentRoute = null;
+  const handleHashChange = () => {
+    currentRoute = parseHash(window.location.hash);
+    if (typeof onRoute === 'function') {
+      onRoute(currentRoute);
+    }
+  };
+  return {
+    start() {
+      window.addEventListener('hashchange', handleHashChange);
+      handleHashChange();
+    },
+    stop() {
+      window.removeEventListener('hashchange', handleHashChange);
+    },
+    current() {
+      return currentRoute;
+    }
+  };
+}
+
+  return { ROUTES, parseHash, createRouter };
+})();
+
+const __m_storage = (() => {
+function createStorage(namespace) {
+  const prefix = `${namespace}:`;
+  return {
+    get(key, fallback = null) {
+      try {
+        const item = window.localStorage.getItem(prefix + key);
+        if (item === null) {
+          return fallback;
+        }
+        return JSON.parse(item);
+      } catch (error) {
+        return fallback;
+      }
+    },
+    set(key, value) {
+      try {
+        const serialized = JSON.stringify(value);
+        window.localStorage.setItem(prefix + key, serialized);
+        return true;
+      } catch (error) {
+        return false;
+      }
+    },
+    remove(key) {
+      try {
+        window.localStorage.removeItem(prefix + key);
+      } catch (error) {
+        // Silently handle storage errors
+      }
+    },
+    clear() {
+      try {
+        const keysToRemove = [];
+        for (let i = 0; i < window.localStorage.length; i++) {
+          const storageKey = window.localStorage.key(i);
+          if (storageKey && storageKey.startsWith(prefix)) {
+            keysToRemove.push(storageKey);
+          }
+        }
+        for (const k of keysToRemove) {
+          window.localStorage.removeItem(k);
+        }
+      } catch (error) {
+        // Silently handle storage errors
+      }
+    }
+  };
+}
+
+const settingsStorage = createStorage('cryptoverse');
+
+  return { createStorage, settingsStorage };
+})();
+
+const __m_cache = (() => {
+function createCache() {
+  const store = new Map();
+  return {
+    set(key, value, ttlMs) {
+      store.set(key, {
+        value,
+        storedAt: Date.now(),
+        ttlMs
+      });
+    },
+    get(key) {
+      if (!store.has(key)) {
+        return null;
+      }
+      const entry = store.get(key);
+      const ageMs = Date.now() - entry.storedAt;
+      const stale = ageMs > entry.ttlMs;
+      return {
+        value: entry.value,
+        ageMs,
+        stale
+      };
+    },
+    has(key) {
+      return store.has(key);
+    },
+    delete(key) {
+      return store.delete(key);
+    },
+    clear() {
+      store.clear();
+    },
+    size() {
+      return store.size;
+    }
+  };
+}
+
+  return { createCache };
+})();
+
+const __m_normalize = (() => {
+function toNum(val) {
+  if (val === null || val === undefined) return null;
+  const n = Number(val);
+  return Number.isFinite(n) ? n : null;
+}
+
+function normalizeCoinGeckoMarket(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  let sparkline = [];
+  if (raw.sparkline_in_7d && Array.isArray(raw.sparkline_in_7d.price)) {
+    sparkline = raw.sparkline_in_7d.price.map(Number).filter(Number.isFinite);
+  }
+  return {
+    id: raw.id || '',
+    symbol: (raw.symbol || '').toUpperCase(),
+    name: raw.name || '',
+    price: toNum(raw.current_price),
+    change24h: toNum(raw.price_change_percentage_24h),
+    marketCap: toNum(raw.market_cap),
+    volume24h: toNum(raw.total_volume),
+    sparkline: sparkline,
+    image: raw.image || null
+  };
+}
+
+function normalizeBinanceKlines(rawArray) {
+  if (!Array.isArray(rawArray)) return [];
+  const result = [];
+  for (const row of rawArray) {
+    if (Array.isArray(row) && row.length >= 6) {
+      const timeMs = Number(row[0]);
+      const open = Number(row[1]);
+      const high = Number(row[2]);
+      const low = Number(row[3]);
+      const close = Number(row[4]);
+      const volume = Number(row[5]);
+      if (Number.isFinite(timeMs) && Number.isFinite(open) && Number.isFinite(high) && Number.isFinite(low) && Number.isFinite(close) && Number.isFinite(volume)) {
+        result.push({
+          time: Math.floor(timeMs / 1000),
+          open,
+          high,
+          low,
+          close,
+          volume
+        });
+      }
+    }
+  }
+  return result;
+}
+
+function normalizeFearGreed(raw) {
+  if (!raw || !Array.isArray(raw.data) || raw.data.length === 0) {
+    return null;
+  }
+  const item = raw.data[0];
+  if (!item) return null;
+  const value = Number(item.value);
+  const timestamp = Number(item.timestamp);
+  if (!Number.isFinite(value) || !Number.isFinite(timestamp)) {
+    return null;
+  }
+  return {
+    value,
+    label: item.value_classification || '',
+    timeMs: timestamp * 1000
+  };
+}
+
+  return { normalizeCoinGeckoMarket, normalizeBinanceKlines, normalizeFearGreed };
+})();
+
+const __m_coingecko = (() => {
+  const { fetchJson } = __m_http;
+  const { createRateLimiter, DEFAULT_LIMITS } = __m_ratelimiter;
+  const { createCache } = __m_cache;
+  const { normalizeCoinGeckoMarket } = __m_normalize;
+
+
+
+
+const BASE = 'https://api.coingecko.com/api/v3';
+
+const limiter = createRateLimiter(DEFAULT_LIMITS.coingecko);
+const cache = createCache();
+
+async function getTopMarkets({ perPage = 100 } = {}) {
+  const cacheKey = 'markets:' + perPage;
+  const ttlMs = 60000;
+  const cachedEntry = cache.get(cacheKey);
+  if (cachedEntry && !cachedEntry.stale) {
+    return {
+      data: cachedEntry.value,
+      source: 'cache',
+      fetchedAt: Date.now() - cachedEntry.ageMs
+    };
+  }
+  if (!limiter.tryAcquire()) {
+    const waitMs = limiter.timeUntilAvailable();
+    await new Promise(resolve => setTimeout(resolve, waitMs));
+    if (!limiter.tryAcquire()) {
+      throw new Error('RATE_LIMITED');
+    }
+  }
+  try {
+    const url = BASE + '/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=' + perPage + '&page=1&sparkline=true&price_change_percentage=24h';
+    const rawData = await fetchJson(url);
+    if (!Array.isArray(rawData)) {
+      throw new Error('Invalid response format');
+    }
+    const data = rawData
+      .map(normalizeCoinGeckoMarket)
+      .filter(item => item !== null);
+
+    cache.set(cacheKey, data, ttlMs);
+    return {
+      data,
+      source: 'live',
+      fetchedAt: Date.now()
+    };
+  } catch (error) {
+    if (cachedEntry) {
+      return {
+        data: cachedEntry.value,
+        source: 'stale',
+        fetchedAt: Date.now() - cachedEntry.ageMs,
+        error: error.message
+      };
+    }
+    throw error;
+  }
+}
+
+  return { getTopMarkets };
+})();
+
+const __m_binancerest = (() => {
+  const { fetchJson } = __m_http;
+  const { createRateLimiter, DEFAULT_LIMITS } = __m_ratelimiter;
+  const { normalizeBinanceKlines } = __m_normalize;
+
+
+
+const BASES = ['https://data-api.binance.vision', 'https://api.binance.com'];
+const limiter = createRateLimiter(DEFAULT_LIMITS.binanceRest);
+
+async function acquire() {
+  if (!limiter.tryAcquire()) {
+    const waitMs = limiter.timeUntilAvailable();
+    await new Promise(resolve => setTimeout(resolve, waitMs));
+    if (!limiter.tryAcquire()) {
+      throw new Error('RATE_LIMITED');
+    }
+  }
+}
+
+async function getKlines(symbol, interval = '1h', limit = 200) {
+  await acquire();
+  let lastError;
+  for (const base of BASES) {
+    try {
+      const url = `${base}/api/v3/klines?symbol=${symbol}&interval=${interval}&limit=${limit}`;
+      const raw = await fetchJson(url);
+      return {
+        data: normalizeBinanceKlines(raw),
+        source: base
+      };
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  throw lastError;
+}
+
+async function getTicker24h(symbol) {
+  await acquire();
+  let lastError;
+  for (const base of BASES) {
+    try {
+      const url = `${base}/api/v3/ticker/24hr?symbol=${symbol}`;
+      const raw = await fetchJson(url);
+      return {
+        data: {
+          symbol: raw.symbol || symbol,
+          price: Number(raw.lastPrice),
+          changePercent: Number(raw.priceChangePercent),
+          high: Number(raw.highPrice),
+          low: Number(raw.lowPrice),
+          volume: Number(raw.volume)
+        },
+        source: base
+      };
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  throw lastError;
+}
+
+  return { getKlines, getTicker24h };
+})();
+
+const __m_feargreed = (() => {
+  const { fetchJson } = __m_http;
+  const { createRateLimiter, DEFAULT_LIMITS } = __m_ratelimiter;
+  const { createCache } = __m_cache;
+  const { normalizeFearGreed } = __m_normalize;
+
+
+
+
+const URL = 'https://api.alternative.me/fng/?limit=1';
+const limiter = createRateLimiter(DEFAULT_LIMITS.fearGreed);
+const cache = createCache();
+
+async function getFearGreed() {
+  const cacheKey = 'fng';
+  const ttlMs = 3600000;
+  const cachedEntry = cache.get(cacheKey);
+  if (cachedEntry && !cachedEntry.stale) {
+    return {
+      data: cachedEntry.value,
+      source: 'cache',
+      fetchedAt: Date.now() - cachedEntry.ageMs
+    };
+  }
+  if (!limiter.tryAcquire()) {
+    const waitMs = limiter.timeUntilAvailable();
+    await new Promise(resolve => setTimeout(resolve, waitMs));
+    if (!limiter.tryAcquire()) {
+      throw new Error('RATE_LIMITED');
+    }
+  }
+  try {
+    const raw = await fetchJson(URL);
+    const data = normalizeFearGreed(raw);
+    if (!data) {
+      throw new Error('Invalid FNG response');
+    }
+
+    cache.set(cacheKey, data, ttlMs);
+    return {
+      data,
+      source: 'live',
+      fetchedAt: Date.now()
+    };
+  } catch (error) {
+    if (cachedEntry) {
+      return {
+        data: cachedEntry.value,
+        source: 'stale',
+        fetchedAt: Date.now() - cachedEntry.ageMs,
+        error: error.message
+      };
+    }
+    throw error;
+  }
+}
+
+  return { getFearGreed };
+})();
+
+const __m_dashboard = (() => {
+  const { getTopMarkets } = __m_coingecko;
+  const { getFearGreed } = __m_feargreed;
+  const { logger } = __m_logger;
+
+
+
+function fmtUsd(value) {
+  if (value === null || value === undefined || !Number.isFinite(value)) return 'Unavailable';
+  const fractionDigits = value < 1 ? 6 : 2;
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: fractionDigits
+  }).format(value);
+}
+
+function fmtCompact(value) {
+  if (value === null || value === undefined || !Number.isFinite(value)) return 'Unavailable';
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    notation: 'compact',
+    maximumFractionDigits: 2
+  }).format(value);
+}
+
+function fmtPct(value) {
+  if (value === null || value === undefined || !Number.isFinite(value)) return 'Unavailable';
+  const sign = value > 0 ? '+' : '';
+  return `${sign}${value.toFixed(2)}%`;
+}
+
+function formatAge(ms) {
+  const seconds = Math.floor(ms / 1000);
+  if (seconds < 60) return '< 1m ago';
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.floor(minutes / 60);
+  return `${hours}h ago`;
+}
+
+function statusBadge(source, fetchedAt) {
+  const span = document.createElement('span');
+  span.classList.add('badge');
+  let text = '';
+  if (source === 'live') {
+    span.classList.add('badge-live');
+    text = 'LIVE';
+  } else if (source === 'cache' || source === 'stale') {
+    span.classList.add('badge-cached');
+    text = 'CACHED';
+  } else {
+    span.classList.add('badge-unavailable');
+    text = 'UNAVAILABLE';
+  }
+  if (fetchedAt && source !== 'error') {
+    const age = formatAge(Date.now() - fetchedAt);
+    text += ` · ${age}`;
+  }
+  span.textContent = text;
+  return span;
+}
+
+function sparklineSvg(values, width = 100, height = 28) {
+  const validValues = (values || []).filter(Number.isFinite);
+  if (validValues.length < 2) {
+    const span = document.createElement('span');
+    span.textContent = 'No chart';
+    return span;
+  }
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('width', width.toString());
+  svg.setAttribute('height', height.toString());
+  svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+  const padding = 2;
+  const min = Math.min(...validValues);
+  const max = Math.max(...validValues);
+  const range = max - min === 0 ? 1 : max - min;
+  const points = validValues.map((val, i) => {
+    const x = padding + (i / (validValues.length - 1)) * (width - 2 * padding);
+    const y = padding + (1 - (val - min) / range) * (height - 2 * padding);
+    return `${x},${y}`;
+  }).join(' ');
+  const polyline = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+  polyline.setAttribute('points', points);
+  polyline.setAttribute('fill', 'none');
+  polyline.setAttribute('stroke-width', '1.5');
+  const first = validValues[0];
+  const last = validValues[validValues.length - 1];
+  polyline.setAttribute('stroke', last >= first ? 'var(--green)' : 'var(--red)');
+  svg.appendChild(polyline);
+  return svg;
+}
+
+function renderDashboard(root) {
+  root.replaceChildren();
+  const tickerStrip = document.createElement('div');
+  tickerStrip.className = 'ticker-strip';
+  const dashboardGrid = document.createElement('div');
+  dashboardGrid.className = 'dashboard-grid';
+  // Fear & Greed Card
+  const fngCard = document.createElement('div');
+  fngCard.className = 'card';
+  const fngHeader = document.createElement('div');
+  fngHeader.style.display = 'flex';
+  fngHeader.style.justifyContent = 'space-between';
+  fngHeader.style.alignItems = 'center';
+  fngHeader.style.marginBottom = 'var(--space-4)';
+  const fngTitle = document.createElement('h3');
+  fngTitle.textContent = 'Fear & Greed Index';
+  fngTitle.style.margin = '0';
+  const fngBadgeContainer = document.createElement('div');
+  fngBadgeContainer.appendChild(statusBadge('error'));
+  fngHeader.appendChild(fngTitle);
+  fngHeader.appendChild(fngBadgeContainer);
+  const fngBody = document.createElement('div');
+  fngCard.appendChild(fngHeader);
+  fngCard.appendChild(fngBody);
+  // Markets Card
+  const marketsCard = document.createElement('div');
+  marketsCard.className = 'card';
+  marketsCard.style.gridColumn = '1 / -1';
+  const marketsHeader = document.createElement('div');
+  marketsHeader.style.display = 'flex';
+  marketsHeader.style.justifyContent = 'space-between';
+  marketsHeader.style.alignItems = 'center';
+  marketsHeader.style.marginBottom = 'var(--space-4)';
+  const marketsTitle = document.createElement('h3');
+  marketsTitle.textContent = 'Markets';
+  marketsTitle.style.margin = '0';
+  const marketsBadgeContainer = document.createElement('div');
+  marketsBadgeContainer.appendChild(statusBadge('error'));
+  marketsHeader.appendChild(marketsTitle);
+  marketsHeader.appendChild(marketsBadgeContainer);
+  const tableWrap = document.createElement('div');
+  tableWrap.className = 'table-wrap';
+  const table = document.createElement('table');
+  const thead = document.createElement('thead');
+  const trHead = document.createElement('tr');
+  ['#', 'Coin', 'Price', '24h %', 'Market Cap', 'Volume 24h', 'Last 7 Days'].forEach(text => {
+    const th = document.createElement('th');
+    th.textContent = text;
+    if (['Price', '24h %', 'Market Cap', 'Volume 24h'].includes(text)) {
+      th.classList.add('num');
+    }
+    trHead.appendChild(th);
+  });
+  thead.appendChild(trHead);
+  table.appendChild(thead);
+  const tbody = document.createElement('tbody');
+  table.appendChild(tbody);
+  tableWrap.appendChild(table);
+  marketsCard.appendChild(marketsHeader);
+  marketsCard.appendChild(tableWrap);
+  dashboardGrid.appendChild(fngCard);
+  dashboardGrid.appendChild(marketsCard);
+  root.appendChild(tickerStrip);
+  root.appendChild(dashboardGrid);
+  // Fetch Fear & Greed
+  getFearGreed().then(result => {
+    fngBadgeContainer.replaceChildren(statusBadge(result.source, result.fetchedAt));
+    fngBody.replaceChildren();
+    const valueDiv = document.createElement('div');
+    valueDiv.style.fontSize = 'var(--font-2xl)';
+    valueDiv.style.fontWeight = 'bold';
+    valueDiv.style.marginBottom = 'var(--space-2)';
+    valueDiv.textContent = result.data.value;
+    const labelDiv = document.createElement('div');
+    labelDiv.style.color = 'var(--muted)';
+    labelDiv.textContent = result.data.label;
+    fngBody.appendChild(valueDiv);
+    fngBody.appendChild(labelDiv);
+  }).catch(error => {
+    logger.error('Failed to fetch Fear & Greed', error);
+    fngBadgeContainer.replaceChildren(statusBadge('error'));
+    fngBody.replaceChildren();
+    const emptyState = document.createElement('div');
+    emptyState.className = 'empty-state';
+    emptyState.textContent = 'Fear & Greed data unavailable right now.';
+    fngBody.appendChild(emptyState);
+  });
+  // Fetch Markets
+  getTopMarkets().then(result => {
+    marketsBadgeContainer.replaceChildren(statusBadge(result.source, result.fetchedAt));
+    tickerStrip.replaceChildren();
+    tbody.replaceChildren();
+    const top10 = result.data.slice(0, 10);
+    top10.forEach(coin => {
+      const item = document.createElement('div');
+      item.className = 'ticker-item';
+      const symbolSpan = document.createElement('span');
+      symbolSpan.style.fontWeight = 'bold';
+      symbolSpan.textContent = coin.symbol;
+      const priceSpan = document.createElement('span');
+      priceSpan.textContent = fmtUsd(coin.price);
+      const changeSpan = document.createElement('span');
+      changeSpan.textContent = fmtPct(coin.change24h);
+      if (coin.change24h !== null) {
+        changeSpan.classList.add(coin.change24h >= 0 ? 'up' : 'down');
+      }
+      item.appendChild(symbolSpan);
+      item.appendChild(priceSpan);
+      item.appendChild(changeSpan);
+      tickerStrip.appendChild(item);
+    });
+    result.data.forEach((coin, index) => {
+      const tr = document.createElement('tr');
+      const tdRank = document.createElement('td');
+      tdRank.textContent = (index + 1).toString();
+      const tdCoin = document.createElement('td');
+      tdCoin.textContent = `${coin.name} (${coin.symbol})`;
+      const tdPrice = document.createElement('td');
+      tdPrice.className = 'num';
+      tdPrice.textContent = fmtUsd(coin.price);
+      const tdChange = document.createElement('td');
+      tdChange.className = 'num';
+      tdChange.textContent = fmtPct(coin.change24h);
+      if (coin.change24h !== null) {
+        tdChange.classList.add(coin.change24h >= 0 ? 'up' : 'down');
+      }
+      const tdMcap = document.createElement('td');
+      tdMcap.className = 'num';
+      tdMcap.textContent = fmtCompact(coin.marketCap);
+      const tdVol = document.createElement('td');
+      tdVol.className = 'num';
+      tdVol.textContent = fmtCompact(coin.volume24h);
+      const tdChart = document.createElement('td');
+      tdChart.appendChild(sparklineSvg(coin.sparkline));
+      tr.appendChild(tdRank);
+      tr.appendChild(tdCoin);
+      tr.appendChild(tdPrice);
+      tr.appendChild(tdChange);
+      tr.appendChild(tdMcap);
+      tr.appendChild(tdVol);
+      tr.appendChild(tdChart);
+      tbody.appendChild(tr);
+    });
+  }).catch(error => {
+    logger.error('Failed to fetch Markets', error);
+    marketsBadgeContainer.replaceChildren(statusBadge('error'));
+    tbody.replaceChildren();
+    const tr = document.createElement('tr');
+    const td = document.createElement('td');
+    td.colSpan = 7;
+    const emptyState = document.createElement('div');
+    emptyState.className = 'empty-state';
+    emptyState.textContent = 'Market data unavailable right now.';
+    td.appendChild(emptyState);
+    tr.appendChild(td);
+    tbody.appendChild(tr);
+  });
+}
+
+  return { statusBadge, sparklineSvg, renderDashboard };
+})();
+
+const __m_app = (() => {
+  const { createRouter } = __m_router;
+  const { appState } = __m_state;
+  const { renderDashboard } = __m_dashboard;
+  const { logger } = __m_logger;
+
+
+
+
+const root = document.getElementById('app');
+
+function capitalize(str) {
+  if (!str) return '';
+  return str.charAt(0).toUpperCase() + str.slice(1);
+}
+
+function render(route) {
+  appState.set({ route: route.page });
+  const links = document.querySelectorAll('.sidebar a');
+  links.forEach(link => {
+    const href = link.getAttribute('href') || '';
+    if (href.endsWith('#' + route.page)) {
+      link.classList.add('active');
+    } else {
+      link.classList.remove('active');
+    }
+  });
+
+  root.replaceChildren();
+
+  if (route.page === 'dashboard') {
+    renderDashboard(root);
+  } else {
+    const emptyState = document.createElement('div');
+    emptyState.className = 'empty-state';
+    emptyState.textContent = capitalize(route.page) + ' — coming in a later phase.';
+    root.appendChild(emptyState);
+  }
+}
+
+const router = createRouter({ onRoute: render });
+router.start();
+
+logger.info('app started');
+
+
+})();
+</script>
+</body>
+</html>
